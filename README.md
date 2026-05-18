@@ -7,14 +7,14 @@ A small linear regression project (single variable) to estimate a car price from
 - `data.csv`: training dataset (mileage, price)
 - `train.py`: trains the model and writes coefficients to `theta.json`
 - `predict.py`: predicts a price from a mileage value
-- `visualize.py`: graphical UI to visualize training (Tkinter)
+- `bonus_visualize.py`: graphical UI to visualize training (Tkinter)
 - `regression.py`: utility functions (CSV reading, gradient descent, metrics)
 - `theta.json`: learned coefficients (`theta0`, `theta1`)
 
 ## Requirements
 
 - Python 3.10+
-- Tkinter (only needed for `visualize.py`)
+- Tkinter (only needed for `bonus_visualize.py`)
 
 Check Python:
 
@@ -56,7 +56,7 @@ python3 predict.py 42000 --theta path/to/theta.json
 Run:
 
 ```bash
-python3 visualize.py
+python3 bonus_visualize.py
 ```
 
 Features:

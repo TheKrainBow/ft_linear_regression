@@ -29,6 +29,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "mileage",
         type=float,
+        nargs="?",
         help="Mileage value to predict the price for",
     )
     parser.add_argument(
@@ -43,15 +44,29 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
+    mileage = args.mileage
+
+    if mileage is None:
+        raw_value = input("Enter mileage: ").strip()
+        try:
+            mileage = float(raw_value)
+        except ValueError:
+            print("Invalid mileage: please enter a numeric value")
+            return 1
 
     try:
         theta0, theta1 = load_theta(args.theta_path)
-    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+    except FileNotFoundError:
+        theta0, theta1 = 0.0, 0.0
+        print(
+            f"Theta file '{args.theta_path}' not found. Using default values theta0=0 and theta1=0."
+        )
+    except (ValueError, json.JSONDecodeError) as exc:
         print(f"Error loading theta values: {exc}")
         return 1
 
-    price = estimatedPrice(theta0, theta1, args.mileage)
-    print(f"Estimated price for mileage {args.mileage}: {price}")
+    price = estimatedPrice(theta0, theta1, mileage)
+    print(f"Estimated price for mileage {mileage}: {price}")
     return 0
 
 

@@ -75,6 +75,8 @@ class RegressionVisualizer:
         )
         self.canvas.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
         self.canvas.bind("<Button-1>", self._on_canvas_click)
+        self.canvas.bind("<Motion>", self._on_canvas_motion)
+        self.canvas.bind("<Leave>", self._on_canvas_leave)
 
         info_frame = ttk.Frame(master, padding=(10, 5))
         info_frame.pack(side=tk.TOP, fill=tk.X)
@@ -128,6 +130,8 @@ class RegressionVisualizer:
         footer.pack(side=tk.BOTTOM, fill=tk.X)
         self.speed_status_label = ttk.Label(footer, text="Actual speed: -- iter/s")
         self.speed_status_label.pack(side=tk.LEFT)
+        self.cursor_label = ttk.Label(footer, text="Cursor: mileage --, price --")
+        self.cursor_label.pack(side=tk.LEFT, padx=15)
         self.status_label = ttk.Label(footer, text="")
         self.status_label.pack(side=tk.LEFT, padx=15)
 
@@ -304,9 +308,28 @@ class RegressionVisualizer:
         if not self.data:
             return
 
-        x = event.x
-        y = event.y
+        mileage, price = self._event_to_data(event.x, event.y)
 
+        mileage = round(mileage, 2)
+        price = round(price, 2)
+
+        self.session_points.append((mileage, price))
+        self.status_label.config(
+            text=f"Added data point (mileage={mileage}, price={price}) for this session."
+        )
+        self._reset_training()
+
+    def _on_canvas_motion(self, event: tk.Event) -> None:
+        if not self.data:
+            return
+
+        mileage, price = self._event_to_data(event.x, event.y)
+        self.cursor_label.config(text=f"Cursor: mileage {mileage:.2f}, price {price:.2f}")
+
+    def _on_canvas_leave(self, _event: tk.Event) -> None:
+        self.cursor_label.config(text="Cursor: mileage --, price --")
+
+    def _event_to_data(self, x: float, y: float) -> Tuple[float, float]:
         usable_width = CANVAS_WIDTH - 2 * CANVAS_PADDING
         usable_height = CANVAS_HEIGHT - 2 * CANVAS_PADDING
 
@@ -317,15 +340,7 @@ class RegressionVisualizer:
 
         mileage = self.min_mileage + x_ratio * (self.max_mileage - self.min_mileage)
         price = self.min_price + y_ratio * (self.max_price - self.min_price)
-
-        mileage = round(mileage, 2)
-        price = round(price, 2)
-
-        self.session_points.append((mileage, price))
-        self.status_label.config(
-            text=f"Added data point (mileage={mileage}, price={price}) for this session."
-        )
-        self._reset_training()
+        return mileage, price
 
     # ------------------------------------------------------------------
     # Rendering
