@@ -45,7 +45,7 @@ def main() -> int:
     )
     theta0, theta1 = rescale_thetas(theta0_norm, theta1_norm, max_mileage, max_price)
 
-    mae, mse, r2 = compute_metrics(data, theta0, theta1)
+    mae, mse, r2, mape = compute_metrics(data, theta0, theta1)
 
     try:
         write_theta(THETA_PATH, theta0, theta1)
@@ -56,6 +56,7 @@ def main() -> int:
     print(f"Saved theta values to {THETA_PATH}")
     print(f"theta0={theta0}, theta1={theta1}")
     print(f"Mean absolute error: {mae:.2f}")
+    print(f"Mean absolute percentage error: {mape:.2f}%")
     print(f"Mean squared error: {mse:.2f}")
     print(f"R^2 score: {r2:.4f}")
     visualize(data, theta0, theta1)

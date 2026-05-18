@@ -82,7 +82,7 @@ class RegressionVisualizer:
         self.theta_label = ttk.Label(info_frame, text="θ₀: ---, θ₁: ---")
         self.theta_label.pack(side=tk.LEFT, padx=5)
 
-        self.error_label = ttk.Label(info_frame, text="MAE: ---, Δ: ---")
+        self.error_label = ttk.Label(info_frame, text="MAE: ---, MAPE: ---, Δ: ---")
         self.error_label.pack(side=tk.LEFT, padx=5)
 
         controls = ttk.Frame(master, padding=(10, 5))
@@ -201,7 +201,7 @@ class RegressionVisualizer:
         self._compute_until(iteration)
         if iteration not in self.metric_cache:
             theta0, theta1 = self._get_theta(iteration)
-            mae, _, _ = compute_metrics(self.training_data, theta0, theta1)
+            mae, _, _, _ = compute_metrics(self.training_data, theta0, theta1)
             self.metric_cache[iteration] = mae
         return self.metric_cache[iteration]
 
@@ -339,6 +339,7 @@ class RegressionVisualizer:
 
         theta0, theta1 = self._get_theta(iteration)
         mae = self._compute_mae_for_theta(iteration)
+        _, _, _, mape = compute_metrics(self.training_data, theta0, theta1)
         prev_mae = self._compute_mae_for_theta(iteration - 1) if iteration > 0 else None
         improvement = (prev_mae - mae) if prev_mae is not None else None
 
@@ -346,9 +347,11 @@ class RegressionVisualizer:
             text=f"θ₀: {theta0:.3f}, θ₁: {theta1:.5f} (iteration {iteration})"
         )
         if improvement is None:
-            self.error_label.config(text=f"MAE: {mae:.2f}, Δ: n/a")
+            self.error_label.config(text=f"MAE: {mae:.2f}, MAPE: {mape:.2f}%, Δ: n/a")
         else:
-            self.error_label.config(text=f"MAE: {mae:.2f}, Δ: {improvement:+.2f}")
+            self.error_label.config(
+                text=f"MAE: {mae:.2f}, MAPE: {mape:.2f}%, Δ: {improvement:+.2f}"
+            )
 
         if self.playing:
             now = time.time()

@@ -98,13 +98,15 @@ def rescale_thetas(
 
 def compute_metrics(
     data: Sequence[Tuple[float, float]], theta0: float, theta1: float
-) -> Tuple[float, float, float]:
-    """Return mean absolute error, mean squared error, and R^2 score."""
+) -> Tuple[float, float, float, float]:
+    """Return MAE, MSE, R^2 score, and MAPE (%) excluding zero actual prices."""
     if not data:
         raise ValueError("Cannot compute metrics on empty data")
 
     mae = 0.0
     mse = 0.0
+    ape_sum = 0.0
+    ape_count = 0
     total_variance = 0.0
     mean_price = sum(price for _, price in data) / len(data)
 
@@ -113,9 +115,13 @@ def compute_metrics(
         error = prediction - price
         mae += abs(error)
         mse += error * error
+        if price != 0.0:
+            ape_sum += abs(error / price)
+            ape_count += 1
         total_variance += (price - mean_price) ** 2
 
     mae /= len(data)
     mse /= len(data)
     r2 = 1.0 - (mse * len(data)) / total_variance if total_variance else 0.0
-    return mae, mse, r2
+    mape = (ape_sum / ape_count) * 100.0 if ape_count > 0 else 0.0
+    return mae, mse, r2, mape
